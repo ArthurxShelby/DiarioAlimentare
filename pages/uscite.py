@@ -15,6 +15,80 @@ if not is_proprietario:
     st.info("Torna alla pagina principale del Diario Alimentare ed effettua il login con le credenziali da amministratore.")
     st.stop()
 
+# --- STYLING CSS RESPONSIVE (PC, TABLET, SMARTPHONE) ---
+st.markdown("""
+<style>
+    /* --- DESKTOP (> 1024px) --- */
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+        max-width: 100% !important;
+    }
+    div[data-testid="stMetricValue"] {
+        font-size: 1.5rem !important;
+    }
+
+    /* --- TABLET (769px - 1024px) --- */
+    @media (max-width: 1024px) and (min-width: 769px) {
+        .block-container {
+            padding-top: 1.5rem !important;
+            padding-left: 1.25rem !important;
+            padding-right: 1.25rem !important;
+        }
+        h1 {
+            font-size: 1.9rem !important;
+        }
+        h2, h3, .stSubheader {
+            font-size: 1.25rem !important;
+        }
+        div[data-testid="stMetricValue"] {
+            font-size: 1.25rem !important;
+        }
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.75rem !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+            flex: 1 1 46% !important;
+            min-width: 46% !important;
+        }
+    }
+
+    /* --- SMARTPHONE (<= 768px) --- */
+    @media (max-width: 768px) {
+        .block-container {
+            padding-top: 1rem !important;
+            padding-bottom: 1.5rem !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+        }
+        h1 {
+            font-size: 1.55rem !important;
+            line-height: 1.25 !important;
+        }
+        h2, h3, .stSubheader {
+            font-size: 1.2rem !important;
+        }
+        div[data-testid="stMetricValue"] {
+            font-size: 1.15rem !important;
+        }
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.5rem !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+            flex: 1 1 100% !important;
+            min-width: 100% !important;
+        }
+        .stButton > button, .stDownloadButton > button {
+            width: 100% !important;
+        }
+    }
+</style>
+""", unsafe_allow_html=True)
+
 # --- Configurazione ---
 st.title("🚴 Gestione Uscite da Intervals.icu")
 
@@ -135,7 +209,7 @@ if resp_global.status_code == 200:
                 hide_index=True,
                 column_config={
                     "Seleziona": st.column_config.CheckboxColumn("Seleziona", default=False),
-                    "id": None, # Nasconde l'ID ma lo mantiene disponibile internamente
+                    "id": None,
                     "componente": "Componente",
                     "data": "Data",
                     "km_intervento": "Km Intervento",
@@ -521,7 +595,8 @@ with st.expander("🔍 Esplora Archivio Storico da Intervals (Range Personalizza
                                                 '  </trk>',
                                                 '</gpx>'
                                             ])
-                                            contenuto_gpx = "\n".join(linee)
+                                            contenuto_gpx = "
+".join(linee)
                                             nome_file = "".join(c for c in act_title if c.isalnum() or c in (' ', '_', '-')).strip().replace(' ', '_')
                                             if not nome_file:
                                                 nome_file = "tracciato"
@@ -798,7 +873,7 @@ with st.expander("📈 Analisi Grafica e Dettaglio Uscite per Metrica", expanded
                                     line=dict(width=4, color='dodgerblue'), name='Tracciato'
                                 ))
                                 fig_map.add_trace(go.Scattermap(
-                                    lat=[lats_g[0], lats_g[-1]], lon=[lons_g[0], lons_g[-1]], mode='markers',
+                                    lat=[lats_g[0], lats_g[-1]], lon=[lons_g[0], lats_g[-1]], mode='markers',
                                     marker=dict(size=10, color=['green', 'red']), text=['Partenza', 'Arrivo'], name='Marker'
                                 ))
                                 
@@ -847,7 +922,8 @@ with st.expander("📈 Analisi Grafica e Dettaglio Uscite per Metrica", expanded
                                     '  </trk>',
                                     '</gpx>'
                                 ])
-                                contenuto_gpx_uscita = "\n".join(linee_gpx)
+                                contenuto_gpx_uscita = "
+".join(linee_gpx)
                                 nome_file_gpx = "".join(c for c in dati_uscita_corrente["titolo_uscita"] if c.isalnum() or c in (' ', '_', '-')).strip().replace(' ', '_')
                                 if not nome_file_gpx:
                                     nome_file_gpx = "tracciato_uscita"
