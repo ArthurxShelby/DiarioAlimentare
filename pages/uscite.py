@@ -921,8 +921,7 @@ with st.expander("📈 Analisi Grafica e Dettaglio Uscite per Metrica", expanded
                                     '  </trk>',
                                     '</gpx>'
                                 ])
-                                contenuto_gpx_uscita = "
-".join(linee_gpx)
+                                contenuto_gpx_uscita = "\n".join(linee_gpx)
                                 nome_file_gpx = "".join(c for c in dati_uscita_corrente["titolo_uscita"] if c.isalnum() or c in (' ', '_', '-')).strip().replace(' ', '_')
                                 if not nome_file_gpx:
                                     nome_file_gpx = "tracciato_uscita"
