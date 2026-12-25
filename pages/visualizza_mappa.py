@@ -12,6 +12,80 @@ if not is_proprietario:
     st.info("Torna alla pagina principale del Diario Alimentare ed effettua il login con le credenziali da amministratore.")
     st.stop()
 
+# --- STYLING CSS RESPONSIVE (PC, TABLET, SMARTPHONE) ---
+st.markdown("""
+<style>
+    /* --- DESKTOP (> 1024px) --- */
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+        max-width: 100% !important;
+    }
+    div[data-testid="stMetricValue"] {
+        font-size: 1.5rem !important;
+    }
+
+    /* --- TABLET (769px - 1024px) --- */
+    @media (max-width: 1024px) and (min-width: 769px) {
+        .block-container {
+            padding-top: 1.5rem !important;
+            padding-left: 1.25rem !important;
+            padding-right: 1.25rem !important;
+        }
+        h1 {
+            font-size: 1.9rem !important;
+        }
+        h2, h3, .stSubheader {
+            font-size: 1.25rem !important;
+        }
+        div[data-testid="stMetricValue"] {
+            font-size: 1.25rem !important;
+        }
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.75rem !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+            flex: 1 1 46% !important;
+            min-width: 46% !important;
+        }
+    }
+
+    /* --- SMARTPHONE (<= 768px) --- */
+    @media (max-width: 768px) {
+        .block-container {
+            padding-top: 1rem !important;
+            padding-bottom: 1.5rem !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+        }
+        h1 {
+            font-size: 1.55rem !important;
+            line-height: 1.25 !important;
+        }
+        h2, h3, .stSubheader {
+            font-size: 1.2rem !important;
+        }
+        div[data-testid="stMetricValue"] {
+            font-size: 1.15rem !important;
+        }
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.5rem !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+            flex: 1 1 100% !important;
+            min-width: 100% !important;
+        }
+        .stButton > button, .stDownloadButton > button {
+            width: 100% !important;
+        }
+    }
+</style>
+""", unsafe_allow_html=True)
+
 map_url = st.session_state.get("map_url_to_view") or st.session_state.get("selected_activity_id")
 activity_title = st.session_state.get("activity_title_to_view") or st.session_state.get("selected_activity_title", "Dettaglio Tracciato")
 activity_date = st.session_state.get("activity_date_to_view") or st.session_state.get("selected_activity_date", "")
@@ -21,7 +95,7 @@ st.title(f"🗺️ {titolo_completo}")
 
 if not map_url:
     st.warning("Nessun tracciato selezionato. Torna alla pagina Uscite e seleziona un'attività.")
-    if st.button("⬅️ Torna alla Gestione Uscite"):
+    if st.button("⬅️ Torna alla Gestione Uscite", use_container_width=True):
         st.switch_page("pages/uscite.py")
     st.stop()
 
@@ -221,5 +295,5 @@ except Exception as e:
     st.error(f"Errore durante l'elaborazione del tracciato: {e}")
 
 st.markdown("---")
-if st.button("⬅️ Torna alla Gestione Uscite"):
+if st.button("⬅️ Torna alla Gestione Uscite", use_container_width=True):
     st.switch_page("pages/uscite.py")
