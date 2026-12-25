@@ -595,8 +595,7 @@ with st.expander("🔍 Esplora Archivio Storico da Intervals (Range Personalizza
                                                 '  </trk>',
                                                 '</gpx>'
                                             ])
-                                            contenuto_gpx = "
-".join(linee)
+                                            contenuto_gpx = "\n".join(linee)
                                             nome_file = "".join(c for c in act_title if c.isalnum() or c in (' ', '_', '-')).strip().replace(' ', '_')
                                             if not nome_file:
                                                 nome_file = "tracciato"
