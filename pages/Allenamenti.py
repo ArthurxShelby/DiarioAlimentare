@@ -9,22 +9,26 @@ st.set_page_config(
     page_title="Pianificazione Allenamento", page_icon="🏋️", layout="wide"
 )
 
-# --- STYLING CSS PER INGRANDIRE CARATTERI DATE, CALENDARIO E SEZIONI SPECIFICHE ---
+# --- STYLING CSS RESPONSIVE (PC, TABLET, SMARTPHONE) ---
 st.markdown("""
 <style>
-    /* Ingrandisce il testo dentro gli input data */
+    /* --- DESKTOP (> 1024px) --- */
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+        max-width: 100% !important;
+    }
     input[type="text"] {
         font-size: 1.15rem !important;
     }
     div[data-baseweb="input"] input {
         font-size: 1.15rem !important;
     }
-    /* Ingrandisce i caratteri all'interno del popup del calendario (giorni, mesi, anni) */
     div[data-baseweb="calendar"] * {
         font-size: 1.1rem !important;
     }
-    
-    /* --- AUMENTO CARATTERI SEZIONI GESTIONE, MODIFICA E PROGRAMMAZIONE CICLI --- */
     h2, h3, .stSubheader {
         font-size: 1.4rem !important;
     }
@@ -36,6 +40,69 @@ st.markdown("""
     }
     .stMarkdown div p {
         font-size: 1.1rem !important;
+    }
+
+    /* --- TABLET (769px - 1024px) --- */
+    @media (max-width: 1024px) and (min-width: 769px) {
+        .block-container {
+            padding-top: 1.5rem !important;
+            padding-left: 1.25rem !important;
+            padding-right: 1.25rem !important;
+        }
+        h1 {
+            font-size: 1.9rem !important;
+        }
+        h2, h3, .stSubheader {
+            font-size: 1.25rem !important;
+        }
+        div[data-testid="stDataEditor"] * {
+            font-size: 1rem !important;
+        }
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.75rem !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+            flex: 1 1 46% !important;
+            min-width: 46% !important;
+        }
+    }
+
+    /* --- SMARTPHONE (<= 768px) --- */
+    @media (max-width: 768px) {
+        .block-container {
+            padding-top: 1rem !important;
+            padding-bottom: 1.5rem !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+        }
+        h1 {
+            font-size: 1.55rem !important;
+            line-height: 1.25 !important;
+        }
+        h2, h3, .stSubheader {
+            font-size: 1.2rem !important;
+        }
+        input[type="text"],
+        div[data-baseweb="input"] input,
+        div[data-baseweb="calendar"] *,
+        div[data-testid="stDataEditor"] *,
+        th,
+        span[data-testid="stMarkdownContainer"] p,
+        .stMarkdown div p {
+            font-size: 0.98rem !important;
+        }
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.5rem !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+            flex: 1 1 100% !important;
+            min-width: 100% !important;
+        }
+        .stButton > button, .stDownloadButton > button {
+            width: 100% !important;
+        }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -184,11 +251,11 @@ df_da_mostrare = df_base_mese
 st.subheader(f"✍️ Gestione e Modifica Allenamenti: **{mese_selezionato} {anno_selezionato}**")
 
 if is_proprietario:
-    # 1. Tabella principale di modifica messa SUBITO sotto il titolo
     df_modificato = st.data_editor(
         df_da_mostrare,
         num_rows="dynamic",
         use_container_width=True,
+        hide_index=True,
         key=f"editor_finale_{anno_selezionato}_{mese_selezionato}_{st.session_state.version_editor}",
         column_config={
             "Settimana": st.column_config.TextColumn("Settimana", required=True),
@@ -207,7 +274,6 @@ if is_proprietario:
         salva_database()
         st.rerun()
 
-    # 2. Gli expander (CSV e Pulizia) posizionati sotto la tabella
     with st.expander("📂 Integra o carica piano di lavoro tramite file CSV", expanded=False):
         st.write(f"Stai caricando i dati per: **{mese_selezionato} {anno_selezionato}**.")
         
@@ -218,7 +284,6 @@ if is_proprietario:
         )
 
         if file_caricato is not None:
-            # Verifica univoca basata sul nome e dimensione del file per evitare il loop infinito
             identificativo_file = (file_caricato.name, file_caricato.size, anno_selezionato, mese_selezionato)
             
             if st.session_state.ultimo_file_caricato != identificativo_file:
@@ -357,6 +422,7 @@ st.data_editor(
     df_struttura_fissa,
     num_rows="fixed",
     use_container_width=True,
+    hide_index=True,
     key=f"editor_cicli_sincro_{anno_selezionato}_{mese_selezionato}",
     disabled=["Cicli", "Allenamento", "Tipo", "Watt", "Serie", "Lavoro (min)", "Recupero (min)"],
     column_config={
