@@ -40,29 +40,101 @@ st.set_page_config(
     layout="wide",
 )
 
-# --- CSS PERSONALIZZATO PER AUMENTARE LA GRANDEZZA CARATTERI ---
+# --- CSS PERSONALIZZATO RESPONSIVE (PC, TABLET, SMARTPHONE) ---
 st.markdown("""
 <style>
-    /* Ingrandisce i testi generali, le tabelle e i widget nelle sezioni specificate */
+    /* --- DESKTOP (> 1024px) --- */
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+        max-width: 100% !important;
+    }
+
     .stDataFrame, .stTable {
         font-size: 16px !important;
     }
     
-    /* Titoli delle sezioni avanzate, inserimento e pasti */
     h3 {
         font-size: 1.4rem !important;
     }
     
-    /* Testi delle label dei form e dei selectbox/number input */
     .stTextInput label, .stNumberInput label, .stSelectbox label, .stMultiSelect label, .stFileUploader label {
         font-size: 16px !important;
         font-weight: 600 !important;
     }
     
-    /* Contenuto delle tabelle Streamlit */
     div[data-testid="stTable"] td, div[data-testid="stTable"] th, 
     div[data-testid="dataframe"] div {
         font-size: 15px !important;
+    }
+
+    /* --- TABLET (769px - 1024px) --- */
+    @media (max-width: 1024px) and (min-width: 769px) {
+        .block-container {
+            padding-top: 1.5rem !important;
+            padding-left: 1.25rem !important;
+            padding-right: 1.25rem !important;
+        }
+        h1 {
+            font-size: 1.9rem !important;
+        }
+        h3 {
+            font-size: 1.25rem !important;
+        }
+        .stDataFrame, .stTable,
+        div[data-testid="stTable"] td, div[data-testid="stTable"] th,
+        div[data-testid="dataframe"] div {
+            font-size: 14px !important;
+        }
+        /* Le righe di colonne si adattano su 2 colonne */
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.75rem !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+            flex: 1 1 46% !important;
+            min-width: 46% !important;
+        }
+    }
+
+    /* --- SMARTPHONE (<= 768px) --- */
+    @media (max-width: 768px) {
+        .block-container {
+            padding-top: 1rem !important;
+            padding-bottom: 1.5rem !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+        }
+        h1 {
+            font-size: 1.55rem !important;
+            line-height: 1.25 !important;
+        }
+        h2, h3 {
+            font-size: 1.2rem !important;
+        }
+        .stTextInput label, .stNumberInput label, .stSelectbox label, .stMultiSelect label, .stFileUploader label {
+            font-size: 14px !important;
+        }
+        .stDataFrame, .stTable,
+        div[data-testid="stTable"] td, div[data-testid="stTable"] th,
+        div[data-testid="dataframe"] div {
+            font-size: 13px !important;
+        }
+        /* Le metriche e le card dei pasti si impilano in 1 colonna */
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.5rem !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+            flex: 1 1 100% !important;
+            min-width: 100% !important;
+        }
+        /* Pulsanti full-width più comodi al tocco */
+        .stButton > button, .stDownloadButton > button {
+            width: 100% !important;
+        }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -489,7 +561,6 @@ if data_str not in db_diario_atleta:
     }
     salva_dati_disco()
 
-# Inizializzazione struttura dello storico specifico per l'atleta e la data se non presente
 if atleta_corrente not in st.session_state.storico_giornate:
     st.session_state.storico_giornate[atleta_corrente] = {}
 
@@ -517,7 +588,6 @@ if is_proprietario and atleta_corrente == "Atleta Principale":
         "5) Giornata pesi",
     ]
 
-    # Pulsante o logica per sbloccare/modificare se già confermato
     if giorno_storico["dispendio_confermato"]:
         st.sidebar.success(f"Dispendio Confermato ({giorno_storico['tipo_scelta_energia']})")
         previsti = giorno_storico["dati_previsti"]
@@ -664,7 +734,7 @@ st.markdown("---")
 with st.expander("Gestione Avanzata Banca Dati Alimenti", expanded=False):
     st.markdown("### Accesso e Visualizzazione")
     banca_dati = st.session_state.banca_dati_df
-    st.dataframe(banca_dati, use_container_width=True)
+    st.dataframe(banca_dati, use_container_width=True, hide_index=True)
 
     csv_backup_data = banca_dati.to_csv(index=False).encode("utf-8")
     st.download_button(
@@ -932,7 +1002,7 @@ for i, pasto in enumerate(PASTI):
                 riga_totale_filtrata = {k: v for k, v in riga_totale.items() if k in df_mostra.columns}
                 df_mostra = pd.concat([df_mostra, pd.DataFrame([riga_totale_filtrata])], ignore_index=True)
 
-                st.dataframe(df_mostra, use_container_width=True)
+                st.dataframe(df_mostra, use_container_width=True, hide_index=True)
                 # --------------------------------------------------------
 
                 mostra_gestione_voci = st.toggle("Modifica voci pasto", key=f"toggle_mod_{pasto}")
