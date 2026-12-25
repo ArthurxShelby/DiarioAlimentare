@@ -158,4 +158,131 @@ try:
                                 if isinstance(pt, (list, tuple)) and len(pt) >= 2:
                                     if pt[0] is not None and pt[1] is not None:
                                         lats.append(float(pt[0]))
-                                        lons.append(float(pt
+                                        lons.append(float(pt[1]))
+
+                    elif stype == "distance":
+                        dist_data = stream.get("data", [])
+                        if dist_data:
+                            distance_meters = max(dist_data)
+                    elif stype == "time":
+                        time_data = stream.get("data", [])
+                        if time_data:
+                            moving_time = max(time_data)
+                    elif stype == "altitude":
+                        alt_data = stream.get("data", [])
+                        if alt_data and len(alt_data) > 1:
+                            gain = 0
+                            for i in range(1, len(alt_data)):
+                                diff = alt_data[i] - alt_data[i - 1]
+                                if diff > 0:
+                                    gain += diff
+                            total_elevation_gain = gain
+
+        km_dist = f"{distance_meters / 1000:.2f} km" if distance_meters else "N/D"
+
+        hours = int(moving_time // 3600)
+        minutes = int((moving_time % 3600) // 60)
+        seconds = int(moving_time % 60)
+        time_str = f"{hours:02d}:{minutes:02d}:{seconds:02d}" if moving_time else "N/D"
+
+        elev_str = f"{int(total_elevation_gain)} m" if total_elevation_gain else "N/D"
+
+        col1, col2, col3 = st.columns(3)
+        col1.metric("Distanza", km_dist)
+        col2.metric("Dislivello Positivo (D+)", elev_str)
+        col3.metric("Tempo di Percorrenza", time_str)
+
+        st.markdown("---")
+
+        if lats and lons:
+            linee = [
+                '<?xml version="1.0" encoding="UTF-8"?>',
+                '<gpx version="1.1" creator="Streamlit App" xmlns="http://www.topografix.com/GPX/1/1">',
+                "  <trk>",
+                f"    <name>{activity_title}</name>",
+                "    <trkseg>",
+            ]
+            for lat, lon in zip(lats, lons):
+                linee.append(f'      <trkpt lat="{lat}" lon="{lon}"></trkpt>')
+            linee.extend(
+                [
+                    "    </trkseg>",
+                    "  </trk>",
+                    "</gpx>",
+                ]
+            )
+            contenuto_gpx = "\n".join(linee)
+
+            nome_file = "".join(c for c in activity_title if c.isalnum() or c in (" ", "_", "-")).strip().replace(" ", "_")
+            if not nome_file:
+                nome_file = "tracciato"
+
+            c1, c2 = st.columns([4, 2])
+            with c1:
+                st.subheader("Tracciato GPS")
+            with c2:
+                stile_mappa = st.selectbox(
+                    "Stile Mappa",
+                    ["Stradale (OpenStreetMap)", "Satellite (ArcGIS)"],
+                    label_visibility="collapsed",
+                )
+
+            b64 = base64.b64encode(contenuto_gpx.encode()).decode()
+            href = (
+                f'<a href="data:application/gpx+xml;base64,{b64}" download="{nome_file}.gpx" '
+                f'style="text-decoration: none;"><div style="background-color: #ff4b4b; color: white; '
+                f'padding: 0.5rem 1rem; border-radius: 0.5rem; text-align: center; font-weight: 600; '
+                f'margin-bottom: 1rem;">📥 Scarica Tracciato GPX</div></a>'
+            )
+            st.markdown(href, unsafe_allow_html=True)
+
+            if "Satellite" in stile_mappa:
+                basemap_style = "white-bg"
+                tile_source = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                labels_source = "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+            else:
+                basemap_style = "open-street-map"
+                tile_source = None
+                labels_source = None
+
+            fig = go.Figure()
+
+            fig.add_trace(
+                go.Scattermap(
+                    lat=lats,
+                    lon=lons,
+                    mode="lines",
+                    line=dict(width=4, color="dodgerblue"),
+                    name="Tracciato",
+                )
+            )
+
+            fig.add_trace(
+                go.Scattermap(
+                    lat=[lats[0], lats[-1]],
+                    lon=[lons[0], lons[-1]],
+                    mode="markers",
+                    marker=dict(size=12, color=["green", "red"]),
+                    text=["Partenza", "Arrivo"],
+                    name="Marker",
+                )
+            )
+
+            map_config = dict(
+                style=basemap_style,
+                center=dict(lat=sum(lats) / len(lats), lon=sum(lons) / len(lons)),
+                zoom=11,
+            )
+
+            layers_list = []
+            if tile_source:
+                layers_list.append({"sourcetype": "raster", "source": [tile_source], "below": "traces"})
+            if labels_source:
+                layers_list.append({"sourcetype": "raster", "source": [labels_source], "below": "traces"})
+
+            if layers_list:
+                map_config["layers"] = layers_list
+
+            fig.update_layout(
+                map=map_config,
+                margin=dict(l=0, r=0, t=0, b=
