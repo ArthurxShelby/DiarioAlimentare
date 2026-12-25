@@ -229,7 +229,7 @@ try:
 
             fig = go.Figure()
 
-            fig.add_trace(go.Scattermapbox(
+            fig.add_trace(go.Scattermap(
                 lat=lats,
                 lon=lons,
                 mode='lines',
@@ -237,7 +237,7 @@ try:
                 name='Tracciato'
             ))
 
-            fig.add_trace(go.Scattermapbox(
+            fig.add_trace(go.Scattermap(
                 lat=[lats[0], lats[-1]],
                 lon=[lons[0], lons[-1]],
                 mode='markers',
@@ -246,7 +246,7 @@ try:
                 name='Marker'
             ))
 
-            mapbox_config = dict(
+            map_config = dict(
                 style=basemap_style,
                 center=dict(lat=sum(lats)/len(lats), lon=sum(lons)/len(lons)),
                 zoom=11
@@ -265,12 +265,12 @@ try:
                     "source": [labels_source],
                     "below": "traces"
                 })
-                
+
             if layers_list:
-                mapbox_config["layers"] = layers_list
+                map_config["layers"] = layers_list
 
             fig.update_layout(
-                mapbox=mapbox_config,
+                map=map_config,
                 margin=dict(l=0, r=0, t=0, b=0),
                 height=750,
                 showlegend=False
@@ -282,18 +282,3 @@ try:
                 config={
                     'displayModeBar': True,
                     'scrollZoom': True,
-                    'displaylogo': False
-                }
-            )
-        else:
-            st.warning("Nessun punto di coordinate valido trovato nel tracciato.")
-
-    else:
-        st.error(f"Errore nel download del file dalla memoria (Status: {response.status_code}).")
-
-except Exception as e:
-    st.error(f"Errore durante l'elaborazione del tracciato: {e}")
-
-st.markdown("---")
-if st.button("⬅️ Torna alla Gestione Uscite", use_container_width=True):
-    st.switch_page("pages/uscite.py")
